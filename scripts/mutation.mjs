@@ -106,7 +106,7 @@ const MUTANTS = [
     find: 'last.expiresAt.getTime() === lot.expiresAt.getTime()', to: 'last.expiresAt.getTime() !== lot.expiresAt.getTime()' },
   { id: 'M34', file: CREDITS, op: 'LCR', what: 'audit: OR → AND (one disagreement is not enough)',
     find: 'u."credits" <> COALESCE(l."total", 0) OR u."credits"', to: 'u."credits" <> COALESCE(l."total", 0) AND u."credits"' },
-  { id: 'M35', file: CREDITS, op: 'CR', what: 'audit: empty scope means everybody',
+  { id: 'M35', file: CREDITS, op: 'CR', what: 'audit: empty scope fails instead of meaning nobody',
     find: "Prisma.join(options.userIds.length > 0 ? options.userIds : [''])", to: 'Prisma.join(options.userIds)' },
   { id: 'M36', file: CREDITS, op: 'ROR', what: 'validation: >= min → > min',
     find: 'amount >= min)', to: 'amount > min)' },

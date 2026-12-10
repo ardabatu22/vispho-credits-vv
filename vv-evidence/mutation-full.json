@@ -284,7 +284,7 @@
       "id": "M35",
       "file": "src/credits.service.ts",
       "op": "CR",
-      "what": "audit: empty scope means everybody",
+      "what": "audit: empty scope fails instead of meaning nobody",
       "status": "killed",
       "killedBy": "test run failed"
     },

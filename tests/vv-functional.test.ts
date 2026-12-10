@@ -227,19 +227,19 @@ describe('FT-GR grant — equivalence classes and boundaries of the signed amoun
     await h.expectInvariants(userId);
   });
 
-  it('FT-GR-11: a fractional grant is rejected and nothing is written', async () => {
-    await expect(service.grant({ userId, amount: 1.5, reason: 'vv' })).rejects.toBeInstanceOf(
-      ValidationError,
-    );
-    expect(await h.ledger(userId)).toEqual([]);
-  });
-
   it('FT-GR-10: a correction that depends on EXPIRED credits is rejected', async () => {
     await h.seedLot(userId, 10, new Date(Date.now() - DAY));
     await expect(service.grant({ userId, amount: -1, reason: 'vv' })).rejects.toMatchObject({
       required: 1,
       available: 0,
     });
+  });
+
+  it('FT-GR-11: a fractional grant is rejected and nothing is written', async () => {
+    await expect(service.grant({ userId, amount: 1.5, reason: 'vv' })).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    expect(await h.ledger(userId)).toEqual([]);
   });
 });
 

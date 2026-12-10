@@ -16,7 +16,7 @@ tests written for the project.
 | Branch coverage | 86.02% (117/136) | 100% (147/147) |
 | Statement coverage | 95.71% | 100% |
 | Mutation score (same 50 mutants) | 68% (34/50) | 98% (49/50) |
-| Faults found | — | 4, all fixed in this extract |
+| Test incidents | — | 4 faults, all fixed in this extract; 3 smaller incidents left open (see the report) |
 
 The one surviving mutant is an equivalent mutant. The totals of branches grew because the fixes
 added code.
@@ -30,7 +30,7 @@ added code.
 | `tests/vv-functional.test.ts` | Functional tests: equivalence partitioning and boundary value analysis (73 tests, ids `FT-…`) |
 | `tests/vv-structural.test.ts` | Structural tests: the branches the existing tests never executed (25 tests, ids `ST-…`) |
 | `tests/vv-state.test.ts` | Model-based tests: state transitions of a credit lot (`SM-…`) and random operation sequences against a reference model (`MB`) (22 tests) |
-| `scripts/mutation.mjs` | Mutation testing: 50 hand-written mutants, applied one at a time |
+| `scripts/mutation.mjs` | Mutation testing: 50 manually specified mutants, applied one at a time |
 | `vv-evidence/` | The unmodified snapshot of `src/`, the patch with the fixes, the test output before and after the fixes, and both mutation results |
 | `support/` | Small stand-ins for the internal packages the module imports (logger, database client, metrics, error classes) |
 | `prisma/` | The five credit tables and their CHECK constraints |
@@ -54,7 +54,8 @@ npm run db:down
 ```
 
 The tests run against a real PostgreSQL database with the real schema, constraints and
-transactions; nothing is mocked except in four tests that target race branches.
+transactions. The database client is replaced by a stub only in four tests that target race and
+write-failure branches; one more test stubs a single service method.
 
 ## Faults found
 
@@ -66,7 +67,7 @@ input before anything is written (`vv-evidence/02-incident-fixes.patch`).
 | INC-01 | A negative charge was accepted and increased the balance | `FT-CH-10`, `FT-CH-11` |
 | INC-02 | Fractional amounts were silently truncated | `FT-CH-12`, `FT-GR-11` |
 | INC-03 | A purchase of 0 credits was accepted and wrote an empty lot | `FT-PU-04` |
-| INC-04 | Invalid values were rejected only by a database constraint, with a raw driver error | `FT-PU-05`, `FT-PP-04` to `FT-PP-06` |
+| INC-04 | Invalid values were rejected only by a database constraint, with a raw driver error | `FT-PU-05`, `FT-PP-04` to `FT-PP-06`, `FT-CH-11` |
 
 ## About the code
 
