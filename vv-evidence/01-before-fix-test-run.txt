@@ -1,0 +1,133 @@
+
+ RUN  v4.1.10 /Users/batuhan/Desktop/swevalodev/vispho-credits
+
+ ❯ tests/vv-functional.test.ts (72 tests | 8 failed) 483ms
+     × FT-CH-10: a NEGATIVE amount must not create credits (partly spent lot) 10ms
+     × FT-CH-11: a NEGATIVE amount is rejected as invalid input (untouched lot) 7ms
+     × FT-CH-12: a fractional amount is rejected and nothing is written 7ms
+     × FT-PU-04: a purchase of 0 credits is rejected as invalid input 5ms
+     × FT-PU-05: a purchase of negative credits is rejected as invalid input 9ms
+     × FT-PP-04: months = 0 is rejected as invalid input and the payment is not credited 7ms
+     × FT-PP-05: months = -1 is rejected as invalid input and the payment is not credited 5ms
+     × FT-PP-06: creditsPerGrant = 0 is rejected as invalid input 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/vv-functional.test.ts > FT-CH charge — invalid equivalence classes of the amount > FT-CH-10: a NEGATIVE amount must not create credits (partly spent lot)
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ tests/vv-functional.test.ts:151:52
+    149|     await h.seedLot(userId, 10);
+    150|     await h.charge(userId, 4, h.id('gen')); // balance 6, lot 6/10
+    151|     await expect(h.charge(userId, -3, h.id('gen'))).rejects.toThrow();
+       |                                                    ^
+    152|     expect(await h.balance(userId)).toBe(6);
+    153|     await h.expectInvariants(userId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  tests/vv-functional.test.ts > FT-CH charge — invalid equivalence classes of the amount > FT-CH-11: a NEGATIVE amount is rejected as invalid input (untouched lot)
+AssertionError: expected PrismaClientUnknownRequestError{ …(5) } to be an instance of ValidationError
+ ❯ tests/vv-functional.test.ts:158:52
+    156|   it('FT-CH-11: a NEGATIVE amount is rejected as invalid input (untouc…
+    157|     await h.seedLot(userId, 10);
+    158|     await expect(h.charge(userId, -3, h.id('gen'))).rejects.toBeInstan…
+       |                                                    ^
+    159|     expect(await h.balance(userId)).toBe(10);
+    160|     await h.expectInvariants(userId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  tests/vv-functional.test.ts > FT-CH charge — invalid equivalence classes of the amount > FT-CH-12: a fractional amount is rejected and nothing is written
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ tests/vv-functional.test.ts:165:53
+    163|   it('FT-CH-12: a fractional amount is rejected and nothing is written…
+    164|     await h.seedLot(userId, 10);
+    165|     await expect(h.charge(userId, 1.5, h.id('gen'))).rejects.toThrow();
+       |                                                     ^
+    166|     expect(await h.balance(userId)).toBe(10);
+    167|     await h.expectInvariants(userId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  tests/vv-functional.test.ts > FT-PU purchaseGrant — equivalence classes of the credit amount > FT-PU-04: a purchase of 0 credits is rejected as invalid input
+AssertionError: promise resolved "+0" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+0
+
+ ❯ tests/vv-functional.test.ts:352:30
+    350|
+    351|   it('FT-PU-04: a purchase of 0 credits is rejected as invalid input',…
+    352|     await expect(purchase(0)).rejects.toBeInstanceOf(ValidationError);
+       |                              ^
+    353|     expect(await h.ledger(userId)).toEqual([]);
+    354|     expect(await h.lots(userId)).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  tests/vv-functional.test.ts > FT-PU purchaseGrant — equivalence classes of the credit amount > FT-PU-05: a purchase of negative credits is rejected as invalid input
+AssertionError: expected PrismaClientUnknownRequestError{ …(5) } to be an instance of ValidationError
+ ❯ tests/vv-functional.test.ts:359:31
+    357|   it('FT-PU-05: a purchase of negative credits is rejected as invalid …
+    358|     await h.seedLot(userId, 10);
+    359|     await expect(purchase(-5)).rejects.toBeInstanceOf(ValidationError);
+       |                               ^
+    360|     expect(await h.balance(userId)).toBe(10);
+    361|     await h.expectInvariants(userId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  tests/vv-functional.test.ts > FT-PP plan periods — equivalence classes and boundaries > FT-PP-04: months = 0 is rejected as invalid input and the payment is not credited
+ FAIL  tests/vv-functional.test.ts > FT-PP plan periods — equivalence classes and boundaries > FT-PP-05: months = -1 is rejected as invalid input and the payment is not credited
+AssertionError: expected PrismaClientUnknownRequestError{ …(5) } to be an instance of ValidationError
+ ❯ tests/vv-functional.test.ts:411:46
+    409|     ['FT-PP-05', -1],
+    410|   ])('%s: months = %i is rejected as invalid input and the payment is …
+    411|     await expect(periods.open(order(months))).rejects.toBeInstanceOf(V…
+       |                                              ^
+    412|     expect(await h.balance(userId)).toBe(0);
+    413|     expect(await prisma.planPeriod.count({ where: { userId } })).toBe(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  tests/vv-functional.test.ts > FT-PP plan periods — equivalence classes and boundaries > FT-PP-06: creditsPerGrant = 0 is rejected as invalid input
+AssertionError: expected PrismaClientUnknownRequestError{ …(5) } to be an instance of ValidationError
+ ❯ tests/vv-functional.test.ts:417:65
+    415|
+    416|   it('FT-PP-06: creditsPerGrant = 0 is rejected as invalid input', asy…
+    417|     await expect(periods.open(order(1, { creditsPerGrant: 0 }))).rejec…
+       |                                                                 ^
+    418|       ValidationError,
+    419|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  8 failed | 185 passed (193)
+   Start at  16:58:15
+   Duration  4.20s (transform 99ms, setup 0ms, import 578ms, tests 2.71s, environment 0ms)
+

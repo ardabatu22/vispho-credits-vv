@@ -1,0 +1,412 @@
+{
+  "label": "full",
+  "testFiles": [
+    "(all)"
+  ],
+  "total": 50,
+  "killed": 49,
+  "survived": 1,
+  "score": 98,
+  "results": [
+    {
+      "id": "M01",
+      "file": "src/add-months.ts",
+      "op": "SDL",
+      "what": "month-end clamp removed",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M02",
+      "file": "src/add-months.ts",
+      "op": "AOR",
+      "what": "months subtracted instead of added",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M03",
+      "file": "src/add-months.ts",
+      "op": "CR",
+      "what": "last day taken from the previous month",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M04",
+      "file": "src/add-months.ts",
+      "op": "CR",
+      "what": "min → max in the clamp",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M05",
+      "file": "src/credits.service.ts",
+      "op": "ROR",
+      "what": "charge: < → <= (exact balance refused)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M06",
+      "file": "src/credits.service.ts",
+      "op": "AOR",
+      "what": "charge: limit shifted by one (overdraft of 1)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M07",
+      "file": "src/credits.service.ts",
+      "op": "UOI",
+      "what": "charge: CONSUME row written with a positive sign",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M08",
+      "file": "src/credits.service.ts",
+      "op": "SDL",
+      "what": "charge: free (0) charge no longer skipped",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M09",
+      "file": "src/credits.service.ts",
+      "op": "SDL",
+      "what": "charge: input validation removed (INC-01/02 reintroduced)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M10",
+      "file": "src/credits.service.ts",
+      "op": "ROR",
+      "what": "negative grant: < → <= (correction to exactly 0 refused)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M11",
+      "file": "src/credits.service.ts",
+      "op": "ROR",
+      "what": "grant: lot opened for amount >= 0 instead of > 0",
+      "status": "survived",
+      "killedBy": null
+    },
+    {
+      "id": "M12",
+      "file": "src/credits.service.ts",
+      "op": "SDL",
+      "what": "grant: whole-number validation removed",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M13",
+      "file": "src/credits.service.ts",
+      "op": "CR",
+      "what": "grant idempotency key prefix dropped",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M14",
+      "file": "src/credits.service.ts",
+      "op": "CR",
+      "what": "spend order: latest expiry first",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M15",
+      "file": "src/credits.service.ts",
+      "op": "CR",
+      "what": "spend order: never-expiring lot first",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M16",
+      "file": "src/credits.service.ts",
+      "op": "CR",
+      "what": "takeFromLots: min → max (takes more than asked)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M17",
+      "file": "src/credits.service.ts",
+      "op": "ROR",
+      "what": "takeFromLots: left > 0 → left >= 0",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M18",
+      "file": "src/credits.service.ts",
+      "op": "ROR",
+      "what": "settleExpiry: lte → lt (lot spendable at its expiry instant)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M19",
+      "file": "src/credits.service.ts",
+      "op": "ROR",
+      "what": "getBalance: gt → gte (lot shown at its expiry instant)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M20",
+      "file": "src/credits.service.ts",
+      "op": "ROR",
+      "what": "sweep: lte → lt (sweep misses a lot at its expiry instant)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M21",
+      "file": "src/credits.service.ts",
+      "op": "AOR",
+      "what": "validity one day longer than configured",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M22",
+      "file": "src/credits.service.ts",
+      "op": "UOI",
+      "what": "EXPIRE row written with a positive sign",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M23",
+      "file": "src/credits.service.ts",
+      "op": "UOI",
+      "what": "refund: lot decremented instead of incremented",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M24",
+      "file": "src/credits.service.ts",
+      "op": "SDL",
+      "what": "refund: expiry not settled afterwards (credit returns to an expired lot)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M25",
+      "file": "src/credits.service.ts",
+      "op": "LCR",
+      "what": "refund: duplicate swallowed inside a CALLER transaction",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M26",
+      "file": "src/credits.service.ts",
+      "op": "CR",
+      "what": "refund: non-unique errors treated as \"already refunded\"",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M27",
+      "file": "src/credits.service.ts",
+      "op": "ROR",
+      "what": "purchase: deleted-account flag inverted",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M28",
+      "file": "src/credits.service.ts",
+      "op": "CR",
+      "what": "purchase: minimum credits 1 → 0 (INC-03 reintroduced)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M29",
+      "file": "src/credits.service.ts",
+      "op": "ROR",
+      "what": "voidGrants: two users allowed (> 1 → > 2)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M30",
+      "file": "src/credits.service.ts",
+      "op": "SDL",
+      "what": "voidGrants: voided lots are not closed",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M31",
+      "file": "src/credits.service.ts",
+      "op": "UOI",
+      "what": "forfeitAll: CONSUME row written with a positive sign",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M32",
+      "file": "src/credits.service.ts",
+      "op": "CR",
+      "what": "blockOrder: every failure reported as \"already recorded\"",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M33",
+      "file": "src/credits.service.ts",
+      "op": "ROR",
+      "what": "getBalance: lots with the SAME expiry no longer merged",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M34",
+      "file": "src/credits.service.ts",
+      "op": "LCR",
+      "what": "audit: OR → AND (one disagreement is not enough)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M35",
+      "file": "src/credits.service.ts",
+      "op": "CR",
+      "what": "audit: empty scope means everybody",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M36",
+      "file": "src/credits.service.ts",
+      "op": "ROR",
+      "what": "validation: >= min → > min",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M37",
+      "file": "src/credits.service.ts",
+      "op": "ROR",
+      "what": "sweep: counts users even when nothing was removed",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M38",
+      "file": "src/plan-periods.service.ts",
+      "op": "ROR",
+      "what": "open: future paidAt accepted, past one ignored",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M39",
+      "file": "src/plan-periods.service.ts",
+      "op": "CR",
+      "what": "running-period tolerance 24 h → 25 h",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M40",
+      "file": "src/plan-periods.service.ts",
+      "op": "AOR",
+      "what": "tolerance subtracted instead of added",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M41",
+      "file": "src/plan-periods.service.ts",
+      "op": "ROR",
+      "what": "open: monthly plan gets a next grant date (> 1 → >= 1)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M42",
+      "file": "src/plan-periods.service.ts",
+      "op": "ROR",
+      "what": "open: two-month plan gets no next grant date (> 1 → > 2)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M43",
+      "file": "src/plan-periods.service.ts",
+      "op": "CR",
+      "what": "open: first grant not counted (grantsDone 0)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M44",
+      "file": "src/plan-periods.service.ts",
+      "op": "ROR",
+      "what": "grantNext: one grant too many (< → <=)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M45",
+      "file": "src/plan-periods.service.ts",
+      "op": "CR",
+      "what": "grantNext: next date computed from NOW, not from the start (drift)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M46",
+      "file": "src/plan-periods.service.ts",
+      "op": "AOR",
+      "what": "refundOrder: last monthly grant not voided",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M47",
+      "file": "src/plan-periods.service.ts",
+      "op": "AOR",
+      "what": "refundOrder: wrong grant keys (i + 2 → i + 1)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M48",
+      "file": "src/plan-periods.service.ts",
+      "op": "CR",
+      "what": "classifyRefunded: never / unlinked swapped",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M49",
+      "file": "src/plan-periods.service.ts",
+      "op": "SDL",
+      "what": "grantDue: deleted accounts no longer skipped",
+      "status": "killed",
+      "killedBy": "test run failed"
+    },
+    {
+      "id": "M50",
+      "file": "src/plan-periods.service.ts",
+      "op": "ROR",
+      "what": "open: months validation < 1 → < 0 (0 months allowed)",
+      "status": "killed",
+      "killedBy": "test run failed"
+    }
+  ]
+}

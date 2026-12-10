@@ -1,0 +1,36 @@
+{
+  "name": "vispho-credits-vv",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SEN4013 V&V project: standalone extract of Vispho's credit management module",
+  "type": "module",
+  "scripts": {
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "prisma:generate": "prisma generate",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:original": "vitest run tests/credits.service.test.ts tests/credits.lots.test.ts tests/plan-periods.service.test.ts",
+    "test:vv": "vitest run tests/vv-functional.test.ts tests/vv-structural.test.ts tests/vv-state.test.ts",
+    "mutation:original": "node scripts/mutation.mjs original tests/credits.service.test.ts tests/credits.lots.test.ts tests/plan-periods.service.test.ts",
+    "mutation:full": "node scripts/mutation.mjs full",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@nestjs/common": "11.2.7",
+    "@prisma/client": "6.19.3",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@vitest/coverage-v8": "4.1.10",
+    "prisma": "6.19.3",
+    "typescript": "5.9.3",
+    "vitest": "4.1.10",
+    "vite": "8.2.0"
+  },
+  "overrides": {
+    "vite": "8.2.0"
+  }
+}

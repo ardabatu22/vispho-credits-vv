@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "types": ["node"],
+    "noEmit": true,
+    "paths": {
+      "@vispho/core-config": ["./support/core-config.ts"],
+      "@vispho/core-errors": ["./support/core-errors/index.ts"],
+      "@vispho/core-logger": ["./support/core-logger.ts"],
+      "@vispho/database": ["./support/database.ts"],
+      "@vispho/database/test-db": ["./support/test-db.ts"],
+      "@vispho/module-observability": ["./support/observability.ts"],
+      "@vispho/test-utils": ["./support/test-utils.ts"]
+    }
+  },
+  "include": ["src", "tests", "support", "vitest.config.ts"]
+}

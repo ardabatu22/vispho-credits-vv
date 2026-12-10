@@ -1,0 +1,22 @@
+
+ RUN  v4.1.10 /Users/batuhan/Desktop/swevalodev/vispho-credits
+      Coverage enabled with v8
+
+
+ Test Files  6 passed (6)
+      Tests  195 passed (195)
+   Start at  17:35:43
+   Duration  4.92s (transform 104ms, setup 0ms, import 682ms, tests 3.05s, environment 0ms)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 289/289 )
+Branches     : 100% ( 147/147 )
+Functions    : 100% ( 51/51 )
+Lines        : 100% ( 281/281 )
+================================================================================

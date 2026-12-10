@@ -1,0 +1,172 @@
+// Trimmed from Vispho's schema at the snapshot commit (see SNAPSHOT_COMMIT): only the
+// credit tables and the User columns they reference. Models, columns, indexes and relations
+// of the kept tables are unchanged; relations to tables outside the module were removed.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  passwordHash    String?
+  name            String?
+  image           String?
+  // UI language preference (12b): set from the ACTIVE locale at register,
+  // kept in sync via NEXT_LOCALE cookie on the client. Nullable — accounts
+  // created before 12b have no recorded preference.
+  locale          String?
+  role            UserRole  @default(USER)
+  // Denormalized credit balance — every change happens in the SAME
+  // transaction as its CreditTransaction ledger row (sum(ledger) == credits).
+  /// 217 — aynı zamanda kovaların toplamıdır: sum(CreditLot.remaining) == credits.
+  credits         Int       @default(0)
+  isBanned        Boolean   @default(false)
+  bannedAt        DateTime?
+  bannedReason    String?
+  deletedAt       DateTime?
+  googleSub       String?   @unique
+  termsAcceptedAt DateTime?
+  termsVersion    String?
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  creditTransactions      CreditTransaction[]
+  creditLots              CreditLot[]
+  planPeriods             PlanPeriod[]
+
+  @@index([role])
+  @@index([createdAt])
+  @@index([isBanned])
+  @@index([deletedAt])
+}
+
+enum CreditTransactionType {
+  GRANT
+  CONSUME
+  REFUND
+  PURCHASE
+  /// 206 · 217 — süresi dolan kovanın kalanının silinmesi (negatif).
+  EXPIRE
+}
+
+model CreditTransaction {
+  id     String                @id @default(cuid())
+  userId String
+  /**
+   * Signed delta: GRANT/REFUND positive, CONSUME negative.
+   */
+  amount Int
+  type   CreditTransactionType
+  reason String?
+
+  generationId   String?
+  /**
+   * Admin who issued a GRANT (null for system grants like welcome).
+   */
+  createdById    String?
+  /**
+   * Bu ledger satırını İDEMPOTENT yapan anahtar — benzersiz kemer.
+   * İki kaynağı var, ikisi de aynı işi yapıyor:
+   * - PURCHASE: Polar sipariş id'si (11b) — webhook yeniden teslimi çift
+   * kredilendiremez.
+   * - GRANT:    `grant:<uuid>` — admin panelinin ürettiği istek kimliği (42);
+   * çift tık / ağ yeniden denemesi çift kredi yazamaz.
+   * NULL serbest ve ÇOKLU (ölçüldü, 42 §Ö2): anahtar taşımayan satırlar
+   * (welcome grant, refund, consume) kemere hiç değmez.
+   * 42 — eski adı `externalId`'ydi; grant anahtarı dış bir sistemde var olan
+   * bir şey DEĞİL, bizim ürettiğimiz bir kimlik. Ad bir kategori hatası
+   * taşıyordu.
+   */
+  idempotencyKey String? @unique
+
+  createdAt DateTime @default(now())
+
+  /// `Restrict`: ledger satırı olan kullanıcı veritabanından SİLİNEMEZ. Uygulama
+  /// kullanıcıyı silmez, anonimleştirir (`account-deletion.service.ts`); bu kilit
+  /// elle ya da yeni bir kod yolundan gelen `DELETE`'in muhasebeyi götürmesini önler.
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  /// 217 — bu hareketin açtığı kova (kredi veren hareketlerde) ve dokunduğu kovalar
+  /// (harcama, iade, sona erme). Bir hareket ya kova açar ya kovalara dokunur.
+  openedLot  CreditLot?
+  lotEntries CreditLotEntry[]
+
+  @@unique([generationId, type])
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model CreditLot {
+  id        String @id @default(cuid())
+  userId    String
+  granted   Int
+  remaining Int
+  /// `null` = süresiz. Süresi dolan kovanın kalanı bir EXPIRE hareketiyle silinir.
+  expiresAt DateTime?
+  /// Kovayı açan hareket. 217 öncesinin bakiyesinden taşınan kovada `null`: o bakiye
+  /// birçok hareketin toplamıydı, tek bir kaynağı yok.
+  transactionId String? @unique
+
+  createdAt DateTime @default(now())
+
+  user        User               @relation(fields: [userId], references: [id], onDelete: Restrict)
+  transaction CreditTransaction? @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  entries     CreditLotEntry[]
+
+  /// Harcama en yakın bitecek kovadan düşer; süpürme süresi dolanı bitiş anına göre arar.
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+}
+
+model CreditLotEntry {
+  id            String @id @default(cuid())
+  transactionId String
+  lotId         String
+  amount        Int
+
+  transaction CreditTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  lot         CreditLot         @relation(fields: [lotId], references: [id], onDelete: Restrict)
+
+  @@unique([transactionId, lotId])
+  @@index([lotId])
+}
+
+model PlanPeriod {
+  id     String @id @default(cuid())
+  userId String
+  /// Polar sipariş kimliği: yeniden teslim ikinci bir dönem açamaz.
+  orderId String @unique
+  /// Polar abonelik kimliği; iptal olayı dönemi bununla bulur. Siparişte okunamadıysa `null`.
+  subscriptionId String?
+  /// Ödeme anındaki plan ve dağıtım başına kredi: plan sonradan değişse de dönem ödendiği gibi kalır.
+  packageSlug     String
+  creditsPerGrant Int
+  grantsTotal     Int
+  grantsDone      Int
+
+  startsAt DateTime
+  endsAt   DateTime
+  /// Sıradaki dağıtımın anı; dağıtım kalmadıysa ya da dönem erken kapandıysa `null`.
+  nextGrantAt DateTime?
+  /// Dönemin erken kapandığı an (iade, hemen iptal, hesap silme); olağan dönemde `null`.
+  endedAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([nextGrantAt])
+  @@index([userId, endsAt])
+  @@index([subscriptionId])
+}

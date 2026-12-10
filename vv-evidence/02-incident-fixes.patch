@@ -1,0 +1,78 @@
+diff -u vv-evidence/src-at-snapshot/credits.service.ts src/credits.service.ts
+--- vv-evidence/src-at-snapshot/credits.service.ts	2026-12-07 16:58:14
++++ src/credits.service.ts	2026-12-07 17:05:55
+@@ -93,6 +93,9 @@
+     tx: Prisma.TransactionClient,
+     input: { userId: string; amount: number; generationId: string },
+   ): Promise<void> {
++    // SEN4013 INC-01 · INC-02 — a negative amount passed the balance check and ADDED credits;
++    // a fractional one was silently truncated by the database.
++    this.assertWholeAmount(input.amount, 'Charge amount', 0);
+     if (input.amount === 0) {
+       return; // free template — no movement, no ledger noise
+     }
+@@ -249,6 +252,8 @@
+         issues: [{ field: 'amount', message: 'must not be 0', code: 'zero-amount' }],
+       });
+     }
++    // SEN4013 INC-02 — a fractional grant was silently truncated by the database.
++    this.assertWholeAmount(input.amount, 'Grant amount');
+ 
+     if (!this.isFullClient(db)) {
+       // "Verildi" logu burada YAZILMAZ: commit çağıranındır, geri alabilir.
+@@ -364,6 +369,9 @@
+      */
+     alongside?: (tx: Prisma.TransactionClient) => Promise<void>;
+   }): Promise<number | null> {
++    // SEN4013 INC-03 · INC-04 — 0 credits wrote an empty lot; a negative amount only failed at
++    // the database CHECK constraint with a raw driver error.
++    this.assertWholeAmount(input.credits, 'Purchased credits', 1);
+     let outcome: PurchaseOutcome;
+     try {
+       outcome = await this.prisma.$transaction(async (tx) => {
+@@ -661,6 +669,18 @@
+     });
+     await tx.user.update({ where: { id: userId }, data: { credits: { decrement: total } } });
+     return total;
++  }
++
++  /** SEN4013 — rejects amounts the ledger cannot represent: not a whole number, or below `min`. */
++  private assertWholeAmount(amount: number, label: string, min?: number): void {
++    if (Number.isInteger(amount) && (min === undefined || amount >= min)) {
++      return;
++    }
++    const rule = min === undefined ? 'a whole number' : `a whole number of at least ${min}`;
++    throw new ValidationError({
++      message: `${label} must be ${rule}`,
++      issues: [{ field: 'amount', message: `must be ${rule}`, code: 'invalid-amount' }],
++    });
+   }
+ 
+   private expiryFromNow(): Date {
+diff -u vv-evidence/src-at-snapshot/plan-periods.service.ts src/plan-periods.service.ts
+--- vv-evidence/src-at-snapshot/plan-periods.service.ts	2026-12-07 16:58:14
++++ src/plan-periods.service.ts	2026-12-07 17:05:55
+@@ -1,7 +1,7 @@
+ import { Injectable, Inject, Optional } from '@nestjs/common';
+ import type { PrismaClient } from '@vispho/database';
+ import type { Logger } from '@vispho/core-logger';
+-import { UnexpectedError } from '@vispho/core-errors';
++import { UnexpectedError, ValidationError } from '@vispho/core-errors';
+ import { METRICS_REGISTRY, type MetricsRegistry } from '@vispho/module-observability';
+ import { PRISMA_CLIENT } from '@vispho/database';
+ import { LOGGER } from '@vispho/core-logger';
+@@ -69,6 +69,14 @@
+    * döner. Aynı siparişin yeniden teslimi hiçbir şey yazmaz ve `null` döner.
+    */
+   async open(input: OpenPlanPeriodInput): Promise<number | null> {
++    // SEN4013 INC-04 — a month count below 1 only failed at the database CHECK constraint, with a
++    // raw driver error instead of a validation error.
++    if (!Number.isInteger(input.months) || input.months < 1) {
++      throw new ValidationError({
++        message: 'Plan period months must be a whole number of at least 1',
++        issues: [{ field: 'months', message: 'must be a whole number of at least 1', code: 'invalid-months' }],
++      });
++    }
+     const now = new Date();
+     const startsAt = input.paidAt !== undefined && input.paidAt < now ? input.paidAt : now;
+     let runningUntil: Date | null = null;
